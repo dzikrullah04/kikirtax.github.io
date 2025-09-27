@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pajak PPh 21</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+    }
+
+    h2 {
+      text-align: center;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    colgroup col:first-child {
+      width: 50%;
+    }
+    colgroup col:nth-child(2),
+    colgroup col:nth-child(3) {
+      width: 25%;
+    }
+
+    td {
+      padding: 6px 8px;
+      vertical-align: top;
+    }
+
+    .section {
+      font-weight: bold;
+      padding-top: 10px;
+      padding-bottom: 5px;
+    }
+
+    .label {
+      padding-left: 20px; /* menjorok ke dalam */
+    }
+
+    .underline {
+      border-bottom: 2px solid #000;
+      display: inline-block;
+      width: auto;
+      padding-bottom: 2px;
+    }
+
+    .bold {
+      font-weight: bold;
+    }
+  </style>
+
+</head>
+<body>
+  <div id="body">
+  <h2>PAJAK PENGHASILAN PASAL 21</h2>
+  <table>
+    <colgroup>
+      <col>
+      <col>
+      <col>
+    </colgroup>
+
+    <tr><td colspan="3" class="section">Total Pendapatan</td></tr>
+    <tr><td class="label">Gaji</td><td><span id="gajiSetahun">...</span></td><td></td></tr>
+    <tr><td class="label">Jkk + Jkm</td><td id="jkkm"></td><td></td></tr>
+    <tr><td class="label">THR</td><td id="thr">thr</td><td></td></tr>
+    <tr><td class="label">Bonus Gaji</td><td class="underline" id="totalBonus"></td><td></td></tr>
+    <tr><td class="label">Penghasilan Bruto</td><td></td><td class="bold" id="bruto"></td></tr>
+
+    <tr><td colspan="3" class="section">Pengurang</td></tr>
+    <tr><td class="label">Zakat</td><td id="jumlahZakat"></td><td></td></tr>
+    <tr><td class="label">Iuran Pensiun</td><td id="iuranPensiun"></td><td></td></tr>
+    <tr><td class="label">Biaya Jabatan</td><td class="underline" id="biayaJabatan"></td><td></td></tr>
+    <tr><td class="label">Total Pengurang</td><td></td><td class="underline" id="totalPengurang"></td></tr>
+    <tr><td class="label">Penghasilan Netto</td><td></td><td class="bold" id="netto">netto</td></tr>
+
+    <tr><td colspan="3" class="section">Penghasilan Tidak Kena Pajak</td></tr>
+    <tr><td class="label">Wajib Pajak Pribadi</td><td>Rp 54.000.000</td><td></td></tr>
+    <tr><td class="label">Tanggungan & Status Kawin</td><td class="underline" id="tanggungan"></td><td></td></tr>
+    <tr><td class="label">PTKP</td><td></td><td class="underline" id="ptkp"></td></tr>
+    <tr><td class="label">PKP</td><td></td><td class="bold" id="pkp"></td></tr>
+
+    <tr><td colspan="3" class="section">Tarif Progresif</td></tr>
+    <tr id="lvl1"><td class="label" id="label1">tes</td><td class="bold" id="level1"></td><td></td></tr>
+    <tr id="lvl2"><td class="label" id="label2"></td><td class="bold" id="level2"></td><td></td></tr>
+    <tr id="lvl3"><td class="label" id="label3"></td><td class="bold" id="level3"></td><td></td></tr>
+    <tr><td class="label bold">PPH21 TERUTANG</td><td></td><td id="totalTarif" class="bold"></td></tr>
+  </table>
+  </div>
+  <script src="pph21.js"></script>
+  <script src="html2pdf.bundle.min.js"></script>
+  <script type="text/javascript">
+    var element = document.getElementById('body');
+    const name = JSON.stringify(dataPenghasilan.name);
+    var opt = {
+      margin: 1,
+      filename: name + "- Pajak Penghasilan Pasal 21",
+      image: {type: 'jpeg', quality: 1},
+      html2canvas: {scale: 2},
+      jsPDF: {unit: 'in', format:'letter', orientation: 'portrait'}
+    };
+    console.log(name)
+    html2pdf(element, opt);
+    // window.close()
+  </script>
+      </body>
+</html>

@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard</title>
+  <link rel="stylesheet" href="dashboard.css">
+  <script src="pph21.js"></script>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Selamat Datang, <span id="username"></span> 👋</h1>
+      <button onclick="logout()" class="logout-btn">Logout</button>
+    </header>
+
+    <main>
+      <h2>Form Data Gaji</h2>
+      <form id="gajiForm">
+        <div class="form-group">
+          <label for="gajiPokok">Gaji Pokok</label>
+          <input type="text" id="gajiPokok" oninput="formatNumber(this)">
+        </div>
+        <div class="form-group">
+          <label for="natura">Natura</label>
+          <input type="text" id="natura" oninput="formatNumber(this)">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="thr">THR</label>
+            <input type="text" id="thr" oninput="formatNumber(this)">
+          </div>
+          <div class="form-group">
+            <label for="bulanTHR">Bulan THR</label>
+            <select id="bulanTHR">
+              <option value="">Pilih Bulan</option>
+              <option>Januari</option>
+              <option>Februari</option>
+              <option>Maret</option>
+              <option>April</option>
+              <option>Mei</option>
+              <option>Juni</option>
+              <option>Juli</option>
+              <option>Agustus</option>
+              <option>September</option>
+              <option>Oktober</option>
+              <option>November</option>
+              <option>Desember</option>
+            </select>
+          </div>
+        </div>
+
+        <h3>Bonus Gaji</h3>
+        <div id="bonusContainer"></div>
+        <button type="button" onclick="addBonus()" class="add-btn">+ Tambah Bonus</button>
+
+        <h3>Zakat</h3>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="jumlahZakat">Jumlah Zakat</label>
+            <input type="text" id="jumlahZakat" oninput="formatNumber(this)">
+          </div>
+          <div class="form-group">
+            <label for="lembagaZakat">Lembaga Zakat</label>
+            <input list="lembagaList" type="text" id="lembagaZakat" placeholder="Masukkan nama lembaga">
+            <datalist >
+               <datalist id="lembagaList">
+                <option value="Lainnya...">
+                <option value="LAZ Rumah Zakat Indonesia">
+                <option value="LAZ Daarut Tauhid">
+                <option value="LAZ Baitul Maal Hidayatullah">
+                <option value="LAZ Dompet Dhuafa Republika">
+                <option value="LAZ Nurul Hayat">
+                <option value="LAZ Inisiatif Zakat Indonesia">
+                <option value="LAZ Yatim Mandiri Surabaya">
+                <option value="LAZ Lembaga Manajemen Infak Ukhuwah Islamiyah">
+                <option value="LAZ Dana Sosial Al Falah Surabaya">
+                <option value="LAZ Pesantren Islam Al-Azhar">
+                <option value="LAZ Baitulmaal Muamalat">
+                <option value="LAZ Lembaga Amil Zakat Infak dan Shadaqah Nahdatul Ulama (LAZIS NU)">
+                <option value="LAZ Muhammadiyah">
+                <option value="LAZ Dewan Da’wah Islamiyah Indonesia">
+                <option value="LAZ Perkumpulan Persatuan Islam">
+                <option value="Yayasan Rumah Yatim Ar-Rohman Indonesia">
+                <option value="LAZ Yayasan Kesejahteraan Madani">
+                <option value="LAZ Yayasan Griya Yatim & Dhuafa">
+                <option value="LAZ Yayasan Daarul Qur’an Nusantara (PPPA)">
+            </datalist>
+            </datalist>
+          </div>
+        </div>
+
+        <h3>Lainnya</h3>
+        <div class="form-group">
+          <label for="iuranPensiun">Iuran Pensiun</label>
+          <input type="text" id="iuranPensiun">
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="statusKawin">Status Kawin</label>
+            <select id="statusKawin">
+              <option value="">Pilih</option>
+              <option value="TK">TK</option>
+              <option value="K">K</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="jumlahTanggungan">Jumlah Tanggungan</label>
+            <input type="number" id="jumlahTanggungan" min="0" value="0">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="jkk">JKK (%)</label>
+            <input type="text" id="jkk">
+          </div>
+          <div class="form-group">
+            <label for="jkm">JKM (%)</label>
+            <input type="text" id="jkm">
+          </div>
+        </div>
+
+        <button type="button" onclick="simpanData()" class="save-btn">Simpan Data</button>
+      </form>
+    </main>
+  </div>
+
+  <script>
+    // cek login
+    let currentUser = JSON.parse(localStorage.getItem("currentUser"));
+    if (!currentUser) {
+      window.location.href = "login/";
+    } else {
+      document.getElementById("username").textContent = currentUser.name;
+      name = currentUser.name;
+    }
+
+    // logout
+    function logout() {
+      localStorage.removeItem("currentUser");
+      window.location.href = "../login/login.html";
+    }
+
+    // format angka
+    function formatNumber(input) {
+      let value = input.value.replace(/\D/g, "");
+      input.value = value.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    }
+
+    // bonus dynamic
+    let bonusCount = 0;
+
+    function addBonus() {
+      if (bonusCount<6) {
+        bonusCount++;
+      let container = document.getElementById("bonusContainer");
+
+      let row = document.createElement("div");
+      row.className = "form-row";
+      row.innerHTML = `
+        <div class="form-group">
+          <label for="bonus${bonusCount}">Bonus ${bonusCount}</label>
+          <input type="text" id="bonus${bonusCount}" oninput="formatNumber(this)">
+        </div>
+        <div class="form-group">
+          <label for="bulan${bonusCount}">Bulan ${bonusCount}</label>
+          <select id="bulan${bonusCount}">
+            <option value="">Pilih Bulan</option>
+            <option>Januari</option>
+            <option>Februari</option>
+            <option>Maret</option>
+            <option>April</option>
+            <option>Mei</option>
+            <option>Juni</option>
+            <option>Juli</option>
+            <option>Agustus</option>
+            <option>September</option>
+            <option>Oktober</option>
+            <option>November</option>
+            <option>Desember</option>
+          </select>
+        </div>
+      `;
+      container.appendChild(row);
+      }
+    }
+
+    // simpan data
+    function simpanData() {
+      let gajiPokok = parseInt(document.getElementById("gajiPokok").value.replace(/\./g, "")) || 0;
+      let natura = parseInt(document.getElementById("natura").value.replace(/\./g, "")) || 0;
+      let thr = parseInt(document.getElementById("thr").value.replace(/\./g, "")) || 0;
+      let bulanTHR = document.getElementById("bulanTHR").value;
+      let jumlahZakat = parseInt(document.getElementById("jumlahZakat").value.replace(/\./g, "")) || 0;
+      let lembagaZakat = document.getElementById("lembagaZakat").value.trim();
+      let iuranPensiun = parseInt(document.getElementById("iuranPensiun").value.replace(/\./g, "")) || 0;
+      iuranPensiun = iuranPensiun*12;
+      let statusKawin = document.getElementById("statusKawin").value;
+      let jumlahTanggungan = parseInt(document.getElementById("jumlahTanggungan").value) || 0;
+      let jkk = parseFloat(document.getElementById("jkk").value) || 0;
+      jkk = (jkk/100)*gajiPokok
+      let jkm = parseFloat(document.getElementById("jkm").value) || 0;
+      jkm = (jkm/100)*gajiPokok
+
+      // validasi lembaga zakat
+      let daftarLembaga = [
+        "LAZ Rumah Zakat Indonesia",
+        "LAZ Daarut Tauhid",
+        "LAZ Baitul Maal Hidayatullah",
+        "LAZ Dompet Dhuafa Republika",
+        "LAZ Nurul Hayat",
+        "LAZ Inisiatif Zakat Indonesia",
+        "LAZ Yatim Mandiri Surabaya",
+        "LAZ Lembaga Manajemen Infak Ukhuwah Islamiyah",
+        "LAZ Dana Sosial Al Falah Surabaya",
+        "LAZ Pesantren Islam Al-Azhar",
+        "LAZ Baitulmaal Muamalat",
+        "LAZ Lembaga Amil Zakat Infak dan Shadaqah Nahdatul Ulama (LAZIS NU)",
+        "LAZ Muhammadiyah",
+        "LAZ Dewan Da’wah Islamiyah Indonesia",
+        "LAZ Perkumpulan Persatuan Islam",
+        "Yayasan Rumah Yatim Ar-Rohman Indonesia",
+        "LAZ Yayasan Kesejahteraan Madani",
+        "LAZ Yayasan Griya Yatim & Dhuafa",
+        "LAZ Yayasan Daarul Qur’an Nusantara (PPPA)",
+        "LAZ Swadaya Ummah",
+        "LAZ Ibadurrahman",
+        "LAZ Komunitas Mata Air Jakarta"
+      ];
+      
+        const lembagaList = document.getElementById("lembagaList");
+        daftarLembaga.forEach(nama => {
+            const option = document.createElement("option");
+            option.value = nama;
+            lembagaList.appendChild(option);
+});
+      if (!daftarLembaga.includes(lembagaZakat)) {
+        jumlahZakat = 0;
+      }
+
+      // ambil bonus
+      let bonusData = {};
+      let totalBonus = 0;
+      for (let i = 1; i <= bonusCount; i++) {
+        let bonus = parseInt(document.getElementById(`bonus${i}`).value.replace(/\./g, "")) || 0;
+        let bulan = document.getElementById(`bulan${i}`).value || "";
+        bonusData[`bonus${i}`] = bonus;
+        bonusData[`bulan${i}`] = bulan;
+        totalBonus = bonus + totalBonus;
+        
+      }
+
+
+    //   hitungbruto
+    let gajiSetahun = gajiPokok*12;
+    let jkkm = (jkk+jkm)*12;
+    let bruto = gajiSetahun+jkkm+totalBonus+thr;
+
+    // pengurang
+    let biayaJabatan = bruto*.05;
+    if (biayaJabatan>6000000) {
+        biayaJabatan = 6000000;
+    }
+    let totalPengurang = biayaJabatan+jumlahZakat+iuranPensiun;
+
+    // netto
+    let netto = bruto-totalPengurang-jumlahZakat;
+    
+    // PTKP
+    let ptkp = 54000000;
+    if (jumlahTanggungan>3){
+      jumlahTanggungan = 3;
+    }
+    if (statusKawin == "K") {
+      jumlahTanggungan = jumlahTanggungan + 1;
+    }
+    ptkp = ptkp + (jumlahTanggungan*4500000);
+
+    // PKP
+    let pkp = netto-ptkp;
+    if (pkp<=0){
+      pkp = 0;
+    }
+
+    // tarif Progresif
+    let totalTarif = 0;
+    let tarif = 0;
+    let PKP = pkp;
+    let level =0;
+    if (PKP<=60000000) {
+      totalTarif= PKP*0.05
+      level=1;
+    } else if (PKP>60000000 && PKP<=250000000){
+      PKP = PKP - 60000000;
+      tarif = PKP*0.15;
+      level=2;
+      totalTarif=3000000+tarif;
+    } else if (PKP>250000000 && PKP<=500000000) {
+      PKP = PKP - 250000000;
+      level=3;
+      tarif = PKP*0.25;
+      totalTarif=31500000+tarif;
+    } else if (PKP>500000000 && PKP<=5000000000) {
+      PKP = PKP - 500000000;
+      tarif = PKP*0.30;
+      totalTarif=94000000+tarif;
+      level=4;
+    }
+
+    // pph21 terutang
+    let pph21= pkp-totalTarif;
+
+        const data = {
+        gajiSetahun,
+        jkkm,
+        totalBonus,
+        thr,
+        biayaJabatan,
+        jumlahZakat,
+        jumlahTanggungan,
+        iuranPensiun,
+        totalPengurang,
+        statusKawin,
+        ptkp,
+        pkp,
+        PKP,
+        tarif,
+        totalTarif,
+        level,
+        bruto,
+        netto,
+        name
+    };
+
+    // Simpan ke localStorage
+    localStorage.setItem("dataPenghasilan", JSON.stringify(data));
+    window.open('export.html')
+    }
+    console.log(totalTarif)
+  </script>
+</body>
+</html>

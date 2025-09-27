@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login & Register</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .container {
+      background: white;
+      padding: 25px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      width: 350px;
+    }
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #333;
+    }
+    input {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+    button {
+      width: 100%;
+      padding: 10px;
+      background: #007BFF;
+      border: none;
+      color: white;
+      font-size: 16px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+    .switch {
+      text-align: center;
+      margin-top: 10px;
+    }
+    .switch a {
+      color: #007BFF;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .error {
+      color: red;
+      font-size: 14px;
+      text-align: center;
+    }
+    .success {
+      color: green;
+      font-size: 14px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Halaman Login -->
+    <div id="loginPage">
+      <h2>Login</h2>
+      <input type="text" id="loginPhone" placeholder="Nomor Telepon" required>
+      <input type="password" id="loginPassword" placeholder="Password" required>
+      <button onclick="login()">Login</button>
+      <p id="loginMsg" class="error"></p>
+      <div class="switch">
+        Belum punya akun? <a onclick="showRegister()">Register</a>
+      </div>
+    </div>
+
+    <!-- Halaman Register -->
+    <div id="registerPage" style="display:none;">
+      <h2>Register</h2>
+      <input type="text" id="regName" placeholder="Nama Lengkap" required>
+      <input type="text" id="regPhone" placeholder="Nomor Telepon" required>
+      <input type="password" id="regPassword" placeholder="Password" required>
+      <input type="password" id="regConfirm" placeholder="Konfirmasi Password" required>
+      <button onclick="register()">Register</button>
+      <p id="regMsg" class="error"></p>
+      <div class="switch">
+        Sudah punya akun? <a onclick="showLogin()">Login</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Tampilkan halaman register
+    function showRegister() {
+      document.getElementById('loginPage').style.display = 'none';
+      document.getElementById('registerPage').style.display = 'block';
+    }
+
+    // Tampilkan halaman login
+    function showLogin() {
+      document.getElementById('loginPage').style.display = 'block';
+      document.getElementById('registerPage').style.display = 'none';
+    }
+
+    // Register user baru
+    function register() {
+      let name = document.getElementById('regName').value;
+      let phone = document.getElementById('regPhone').value;
+      let password = document.getElementById('regPassword').value;
+      let confirm = document.getElementById('regConfirm').value;
+      let msg = document.getElementById('regMsg');
+
+      msg.textContent = "";
+
+      if (!name || !phone || !password || !confirm) {
+        msg.textContent = "Semua field harus diisi!";
+        return;
+      }
+      if (password !== confirm) {
+        msg.textContent = "Password tidak sama!";
+        return;
+      }
+
+      // Ambil user yang sudah ada di localStorage
+      let users = JSON.parse(localStorage.getItem('users')) || [];
+
+      // Cek jika nomor sudah terdaftar
+      let exists = users.find(u => u.phone === phone);
+      if (exists) {
+        msg.textContent = "Nomor telepon sudah terdaftar!";
+        return;
+      }
+
+      // Simpan user baru
+      users.push({ name, phone, password });
+      localStorage.setItem('users', JSON.stringify(users));
+
+      msg.className = "success";
+      msg.textContent = "Registrasi berhasil! Silakan login.";
+      setTimeout(() => {
+        showLogin();
+        msg.className = "error";
+        msg.textContent = "";
+      }, 2000);
+    }
+
+    // Login user
+    function login() {
+    let phone = document.getElementById('loginPhone').value;
+    let password = document.getElementById('loginPassword').value;
+    let msg = document.getElementById('loginMsg');
+
+    msg.textContent = "";
+
+    let users = JSON.parse(localStorage.getItem('users')) || [];
+
+    let user = users.find(u => u.phone === phone && u.password === password);
+    if (user) {
+      msg.className = "success";
+      msg.textContent = "Login berhasil! Selamat datang " + user.name;
+
+      // Simpan current user
+      localStorage.setItem("currentUser", JSON.stringify(user));
+
+      // Arahkan ke dashboard
+      setTimeout(() => {
+        window.location.href = "../index.html";
+      }, 1500);
+
+    } else {
+      msg.className = "error";
+      msg.textContent = "Nomor telepon atau password salah!";
+    }
+  }
+  </script>
+</body>
+</html>
